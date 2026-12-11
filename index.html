@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Gestão Plafond 2026–2027</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    header small { display: block; font-size: 0.72rem; color: #94a3b8; }
+
+    .btn-sync {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sync:active { transform: scale(0.97); }
+
+    .filtros-bar {
+      background: var(--surface);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .container { padding: 14px 16px; max-width: 760px; margin: 0 auto; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card-title { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+
+    .positivo { color: var(--success); }
+    .negativo { color: var(--danger); }
+
+    .fat-inline { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-full { width: 100%; margin-top: 8px; }
+
+    .fatura-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .fatura-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .fatura-forn { font-weight: 700; font-size: 0.95rem; }
+    .fatura-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .fatura-right { text-align: right; }
+    .fatura-val { font-weight: 800; font-size: 0.98rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .badge-semana { background: #e2e8f0; color: #334155; }
+    .badge-cozinha { background: #e0f2fe; color: #0369a1; }
+    .badge-bar { background: #dbeafe; color: #1d4ed8; }
+    .badge-consumiveis { background: #f3e8ff; color: #7e22ce; }
+    .badge-pendente { background: var(--warn-bg); color: var(--warn); }
+    .badge-pago { background: var(--success-bg); color: var(--success); }
+
+    .btn-status {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .semana-grupo-header {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 14px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .semana-grupo-header:first-child { margin-top: 0; }
+
+    .aviso-mes {
+      background: var(--accent-soft);
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .form-group { margin-bottom: 11px; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+      padding: 6px 0 env(safe-area-inset-bottom, 6px);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Gestão Plafond 2026–2027</h1>
+      <small id="statusConexao">Pronto para sincronizar</small>
+    </div>
+    <button class="btn-sync" onclick="carregarDados()">↻ Atualizar</button>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Barra global de Mês (2026 e 2027) e Semana (ou Mês Completo) -->
+  <div class="filtros-bar">
+    <div>
+      <label for="filtroMes">Mês (2026–2027)</label>
+      <select id="filtroMes" onchange="renderizarTudo()">
+        <optgroup label="Ano 2026">
+          <option value="2026-01">2026-01 (Janeiro 2026)</option>
+          <option value="2026-02">2026-02 (Fevereiro 2026)</option>
+          <option value="2026-03">2026-03 (Março 2026)</option>
+          <option value="2026-04">2026-04 (Abril 2026)</option>
+          <option value="2026-05">2026-05 (Maio 2026)</option>
+          <option value="2026-06">2026-06 (Junho 2026)</option>
+          <option value="2026-07">2026-07 (Julho 2026)</option>
+          <option value="2026-08">2026-08 (Agosto 2026)</option>
+          <option value="2026-09">2026-09 (Setembro 2026)</option>
+          <option value="2026-10">2026-10 (Outubro 2026)</option>
+          <option value="2026-11">2026-11 (Novembro 2026)</option>
+          <option value="2026-12">2026-12 (Dezembro 2026)</option>
+        </optgroup>
+        <optgroup label="Ano 2027">
+          <option value="2027-01" selected>2027-01 (Janeiro 2027)</option>
+          <option value="2027-02">2027-02 (Fevereiro 2027)</option>
+          <option value="2027-03">2027-03 (Março 2027)</option>
+          <option value="2027-04">2027-04 (Abril 2027)</option>
+          <option value="2027-05">2027-05 (Maio 2027)</option>
+          <option value="2027-06">2027-06 (Junho 2027)</option>
+          <option value="2027-07">2027-07 (Julho 2027)</option>
+          <option value="2027-08">2027-08 (Agosto 2027)</option>
+          <option value="2027-09">2027-09 (Setembro 2027)</option>
+          <option value="2027-10">2027-10 (Outubro 2027)</option>
+          <option value="2027-11">2027-11 (Novembro 2027)</option>
+          <option value="2027-12">2027-12 (Dezembro 2027)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div>
+      <label for="filtroSemana">Período / Semana</label>
+      <select id="filtroSemana" onchange="renderizarTudo()">
+        <option value="TODAS">Mês Completo (S1–S4)</option>
+        <option value="S1" selected>Semana 1 (S1)</option>
+        <option value="S2">Semana 2 (S2)</option>
+        <option value="S3">Semana 3 (S3)</option>
+        <option value="S4">Semana 4 (S4)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ABA 1: PLAFONDS E FATURAÇÃO -->
+    <section id="aba-plafond" class="tab-section active">
+      <div class="card">
+        <div class="card-title" id="tituloFatCard">Faturação da Semana Completa</div>
+        <div id="totalSemanaBox" class="kpi-val" style="font-size: 1.4rem; margin-bottom: 10px;">€ 0,00</div>
+        <div id="boxEditarFat">
+          <label for="inputFatSemana">Atualizar Faturação Total da Semana (€)</label>
+          <div class="fat-inline">
+            <input type="number" id="inputFatSemana" step="0.01" min="0" placeholder="Ex: 4850.00" />
+            <button class="btn-primary" id="btnGuardarFat" onclick="guardarFaturacaoSemana()">Guardar</button>
+          </div>
+        </div>
+        <div id="avisoFatMes" class="aviso-mes" style="display: none;">
+          Vista consolidada do mês (S1 a S4). Para editar a faturação de uma semana específica, selecione S1, S2, S3 ou S4.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="tituloPlafond30">Plafond 30% — Cozinha + Bar (Semana)</div>
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label">Plafond Disponível (30%)</div>
+            <div id="kpiPlafond30" class="kpi-val">€ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Saldo Restante</div>
+            <div id="kpiSaldo30" class="kpi-val">€ 0,00</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="kpi-box">
+            <div class="kpi-label">Gasto Cozinha</div>
+            <div id="kpiGastoCozinha" class="kpi-val">€ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Gasto Bar</div>
+            <div id="kpiGastoBar" class="kpi-val">€ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="tituloPlafond10">Plafond 10% — Consumíveis / Staff (Semana)</div>
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label">Plafond Disponível (10%)</div>
+            <div id="kpiPlafond10" class="kpi-val">€ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Saldo Restante</div>
+            <div id="kpiSaldo10" class="kpi-val">€ 0,00</div>
+          </div>
+        </div>
+        <div class="kpi-box" style="margin-top: 10px;">
+          <div class="kpi-label">Gasto Consumíveis</div>
+          <div id="kpiGastoConsumiveis" class="kpi-val">€ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Consolidado do Mês Selecionado</div>
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label">Faturação Mensal</div>
+            <div id="kpiMesFat" class="kpi-val">€ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Total Faturas Mês</div>
+            <div id="kpiMesGasto" class="kpi-val">€ 0,00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: LISTA DE FATURAS E PAGAMENTOS -->
+    <section id="aba-faturas" class="tab-section">
+      <div class="card">
+        <div class="card-title" id="tituloPagamentos">Resumo de Pagamentos (Semana)</div>
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label">Pendente</div>
+            <div id="kpiPendente" class="kpi-val negativo">€ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Pago</div>
+            <div id="kpiPago" class="kpi-val positivo">€ 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+          <div class="card-title" id="tituloListaFaturas" style="margin-bottom: 0;">Faturas da Semana</div>
+          <select id="modoAgrupamento" onchange="renderizarTudo()" style="width: auto; padding: 6px 10px; font-size: 0.78rem;">
+            <option value="semana">Agrupar por Semana</option>
+            <option value="vencimento">Ordenar por Vencimento</option>
+          </select>
+        </div>
+        <div id="listaFaturas"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: NOVA FATURA -->
+    <section id="aba-nova" class="tab-section">
+      <div class="card">
+        <div class="card-title">Registar Nova Fatura (2026–2027)</div>
+        <form id="formNovaFatura" onsubmit="enviarNovaFatura(event)">
+          <div class="grid-2 form-group">
+            <div>
+              <label for="novaMes">Mês (2026–2027)</label>
+              <select id="novaMes" required>
+                <optgroup label="Ano 2026">
+                  <option value="2026-01">2026-01</option>
+                  <option value="2026-02">2026-02</option>
+                  <option value="2026-03">2026-03</option>
+                  <option value="2026-04">2026-04</option>
+                  <option value="2026-05">2026-05</option>
+                  <option value="2026-06">2026-06</option>
+                  <option value="2026-07">2026-07</option>
+                  <option value="2026-08">2026-08</option>
+                  <option value="2026-09">2026-09</option>
+                  <option value="2026-10">2026-10</option>
+                  <option value="2026-11">2026-11</option>
+                  <option value="2026-12">2026-12</option>
+                </optgroup>
+                <optgroup label="Ano 2027">
+                  <option value="2027-01" selected>2027-01</option>
+                  <option value="2027-02">2027-02</option>
+                  <option value="2027-03">2027-03</option>
+                  <option value="2027-04">2027-04</option>
+                  <option value="2027-05">2027-05</option>
+                  <option value="2027-06">2027-06</option>
+                  <option value="2027-07">2027-07</option>
+                  <option value="2027-08">2027-08</option>
+                  <option value="2027-09">2027-09</option>
+                  <option value="2027-10">2027-10</option>
+                  <option value="2027-11">2027-11</option>
+                  <option value="2027-12">2027-12</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label for="novaSemana">Semana</label>
+              <select id="novaSemana" required>
+                <option value="S1">S1</option>
+                <option value="S2">S2</option>
+                <option value="S3">S3</option>
+                <option value="S4">S4</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label for="novaSetor">Setor</label>
+              <select id="novaSetor" required>
+                <option value="COZINHA">COZINHA</option>
+                <option value="BAR">BAR</option>
+                <option value="CONSUMIVEIS">CONSUMIVEIS</option>
+              </select>
+            </div>
+            <div>
+              <label for="novaStatus">Status</label>
+              <select id="novaStatus" required>
+                <option value="Pendente">Pendente</option>
+                <option value="Pago">Pago</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="novaFornecedor">Fornecedor</label>
+            <input type="text" id="novaFornecedor" required placeholder="Nome do fornecedor" />
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label for="novaId">Nº Fatura / ID (Opcional)</label>
+              <input type="text" id="novaId" placeholder="Ex: FT 2027/104" />
+            </div>
+            <div>
+              <label for="novaValor">Valor (€)</label>
+              <input type="number" id="novaValor" step="0.01" min="0.01" required placeholder="0.00" />
+            </div>
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label for="novaRececao">Data Receção</label>
+              <input type="date" id="novaRececao" min="2026-01-01" required />
+            </div>
+            <div>
+              <label for="novaVencimento">Data Vencimento</label>
+              <input type="date" id="novaVencimento" min="2026-01-01" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="novaObs">Observações (Opcional)</label>
+            <input type="text" id="novaObs" placeholder="Notas adicionais" />
+          </div>
+
+          <button type="submit" class="btn-primary btn-full" id="btnSalvarFatura">Guardar Fatura</button>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="mudarAba('aba-plafond', this)">📊 Plafonds</button>
+    <button class="nav-btn" onclick="mudarAba('aba-faturas', this)">🧾 Faturas</button>
+    <button class="nav-btn" onclick="mudarAba('aba-nova', this)">➕ Nova Fatura</button>
+  </nav>
+
+  <script>
+    // SUBSTITUA PELA URL /exec DA IMPLANTAÇÃO DO APPS SCRIPT DA PLANILHA
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtYumc8xr8aRqkhXsXO2_qmInrlFla8bU6oLMdE0flXYKdu0GO9PtTk7d3-ODL_AvLjQ/exec";
+
+    let estado = {
+      faturas: [],
+      faturacaoSemanal: {}
+    };
+
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function formatarEuro(valor) {
+      const num = Number(valor) || 0;
+      return num.toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
+    }
+
+    function parseNumero(val) {
+      if (typeof val === "number") return val;
+      if (!val) return 0;
+      const n = parseFloat(String(val).replace(/[€\s]/g, "").replace(/\./g, "").replace(",", "."));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function normalizarDataValida(dataStr) {
+      if (!dataStr) return "";
+      const m = String(dataStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return "";
+      const ano = parseInt(m[1], 10);
+      if (ano < 2026) return "";
+      return `${m[1]}-${m[2]}-${m[3]}`;
+    }
+
+    function mudarAba(idAba, btn) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(idAba).classList.add("active");
+      btn.classList.add("active");
+
+      if (idAba === "aba-nova") {
+        document.getElementById("novaMes").value = document.getElementById("filtroMes").value;
+        const semAtual = document.getElementById("filtroSemana").value;
+        document.getElementById("novaSemana").value = semAtual === "TODAS" ? "S1" : semAtual;
+      }
+    }
+
+    async function carregarDados() {
+      const statusEl = document.getElementById("statusConexao");
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("COLE_AQUI")) {
+        statusEl.textContent = "Configure APPS_SCRIPT_URL no index.html";
+        renderizarTudo();
+        return;
+      }
+
+      statusEl.textContent = "A sincronizar...";
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, { redirect: "follow" });
+        const json = await resp.json();
+        if (json.ok) {
+          estado.faturas = (json.faturas || []).filter(f => {
+            const anoMes = parseInt(String(f.mes || "").slice(0, 4), 10);
+            return !isNaN(anoMes) && anoMes >= 2026;
+          });
+          estado.faturacaoSemanal = json.faturacaoSemanal || {};
+          localStorage.setItem("cache_plafond_2026_2027", JSON.stringify(estado));
+          statusEl.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+        } else {
+          statusEl.textContent = "Erro ao ler dados";
+        }
+      } catch (err) {
+        const cache = localStorage.getItem("cache_plafond_2026_2027");
+        if (cache) estado = JSON.parse(cache);
+        statusEl.textContent = "Modo offline (cache local)";
+      }
+      renderizarTudo();
+    }
+
+    function renderizarItemFatura(f, mostrarBadgeSemana) {
+      const setorClass =
+        f.setor === "BAR" ? "badge-bar" :
+        f.setor === "CONSUMIVEIS" ? "badge-consumiveis" : "badge-cozinha";
+      const isPago = String(f.status).toLowerCase() === "pago";
+      const statusClass = isPago ? "badge-pago" : "badge-pendente";
+      const venc = normalizarDataValida(f.dataVencimento) || "Sem data";
+      const rec = normalizarDataValida(f.dataRececao) || "-";
+      const badgeSemana = mostrarBadgeSemana ? `<span class="badge badge-semana">${f.semana}</span> ` : "";
+
+      return `
+        <div class="fatura-item">
+          <div>
+            <div class="fatura-forn">${f.fornecedor}</div>
+            <div class="fatura-meta">ID: ${f.id} • Rec: ${rec} • Venc: ${venc}</div>
+            ${badgeSemana}<span class="badge ${setorClass}">${f.setor}</span>
+            <span class="badge ${statusClass}">${f.status}</span>
+          </div>
+          <div class="fatura-right">
+            <div class="fatura-val">${formatarEuro(f.valor)}</div>
+            <button class="btn-status" onclick="alternarStatusFatura('${f.id}', '${isPago ? "Pendente" : "Pago"}')">
+              Marcar ${isPago ? "Pendente" : "Pago"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarTudo() {
+      const mes = document.getElementById("filtroMes").value;
+      const semana = document.getElementById("filtroSemana").value;
+      const isMesCompleto = semana === "TODAS";
+
+      const fatMesObj = estado.faturacaoSemanal[mes] || { S1: 0, S2: 0, S3: 0, S4: 0 };
+      const totalFatMes = ["S1", "S2", "S3", "S4"].reduce((acc, s) => acc + parseNumero(fatMesObj[s]), 0);
+      const totalPeriodo = isMesCompleto ? totalFatMes : parseNumero(fatMesObj[semana]);
+
+      // Títulos e controles dinâmicos conforme Semana vs Mês Completo
+      document.getElementById("tituloFatCard").textContent = isMesCompleto
+        ? `Faturação Total do Mês (${mes})`
+        : `Faturação da Semana Completa (${semana})`;
+      document.getElementById("tituloPlafond30").textContent = isMesCompleto
+        ? "Plafond 30% — Cozinha + Bar (Mês Completo)"
+        : "Plafond 30% — Cozinha + Bar (Semana)";
+      document.getElementById("tituloPlafond10").textContent = isMesCompleto
+        ? "Plafond 10% — Consumíveis / Staff (Mês Completo)"
+        : "Plafond 10% — Consumíveis / Staff (Semana)";
+      document.getElementById("tituloPagamentos").textContent = isMesCompleto
+        ? `Resumo de Pagamentos (${mes} — Mês Completo)`
+        : `Resumo de Pagamentos (${semana})`;
+
+      document.getElementById("boxEditarFat").style.display = isMesCompleto ? "none" : "block";
+      document.getElementById("avisoFatMes").style.display = isMesCompleto ? "block" : "none";
+
+      document.getElementById("totalSemanaBox").innerHTML = `
+        <span class="positivo">${formatarEuro(totalPeriodo)}</span>
+      `;
+      if (!isMesCompleto) {
+        document.getElementById("inputFatSemana").value = totalPeriodo > 0 ? totalPeriodo : "";
+      }
+
+      const faturasMes = estado.faturas.filter(f => f.mes === mes);
+      const faturasFiltradas = isMesCompleto
+        ? faturasMes
+        : faturasMes.filter(f => f.semana === semana);
+
+      let gastoCozinha = 0;
+      let gastoBar = 0;
+      let gastoConsumiveis = 0;
+      let totalPendente = 0;
+      let totalPago = 0;
+
+      faturasFiltradas.forEach(f => {
+        const v = parseNumero(f.valor);
+        if (f.setor === "COZINHA") gastoCozinha += v;
+        else if (f.setor === "BAR") gastoBar += v;
+        else if (f.setor === "CONSUMIVEIS") gastoConsumiveis += v;
+
+        if (String(f.status).toLowerCase() === "pago") totalPago += v;
+        else totalPendente += v;
+      });
+
+      const plafond30 = totalPeriodo * 0.30;
+      const saldo30 = plafond30 - (gastoCozinha + gastoBar);
+
+      const plafond10 = totalPeriodo * 0.10;
+      const saldo10 = plafond10 - gastoConsumiveis;
+
+      document.getElementById("kpiPlafond30").textContent = formatarEuro(plafond30);
+      const elSaldo30 = document.getElementById("kpiSaldo30");
+      elSaldo30.textContent = formatarEuro(saldo30);
+      elSaldo30.className = "kpi-val " + (saldo30 >= 0 ? "positivo" : "negativo");
+
+      document.getElementById("kpiGastoCozinha").textContent = formatarEuro(gastoCozinha);
+      document.getElementById("kpiGastoBar").textContent = formatarEuro(gastoBar);
+
+      document.getElementById("kpiPlafond10").textContent = formatarEuro(plafond10);
+      const elSaldo10 = document.getElementById("kpiSaldo10");
+      elSaldo10.textContent = formatarEuro(saldo10);
+      elSaldo10.className = "kpi-val " + (saldo10 >= 0 ? "positivo" : "negativo");
+
+      document.getElementById("kpiGastoConsumiveis").textContent = formatarEuro(gastoConsumiveis);
+
+      // Consolidado mensal
+      const totalGastoMes = faturasMes.reduce((acc, f) => acc + parseNumero(f.valor), 0);
+      document.getElementById("kpiMesFat").textContent = formatarEuro(totalFatMes);
+      document.getElementById("kpiMesGasto").textContent = formatarEuro(totalGastoMes);
+
+      // Pagamentos
+      document.getElementById("kpiPendente").textContent = formatarEuro(totalPendente);
+      document.getElementById("kpiPago").textContent = formatarEuro(totalPago);
+
+      // Lista de faturas
+      const modoAgrupamento = document.getElementById("modoAgrupamento");
+      modoAgrupamento.style.display = isMesCompleto ? "inline-block" : "none";
+      document.getElementById("tituloListaFaturas").textContent = isMesCompleto
+        ? `Faturas do Mês (${faturasFiltradas.length})`
+        : `Faturas da Semana (${faturasFiltradas.length})`;
+
+      const listaEl = document.getElementById("listaFaturas");
+      if (faturasFiltradas.length === 0) {
+        listaEl.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Nenhuma fatura registada em ${mes}${isMesCompleto ? "" : " (" + semana + ")"}.</p>`;
+        return;
+      }
+
+      if (isMesCompleto && modoAgrupamento.value === "semana") {
+        const semanasOrdem = ["S1", "S2", "S3", "S4"];
+        let htmlGrupos = "";
+        semanasOrdem.forEach(sem => {
+          const itensSem = faturasFiltradas
+            .filter(f => f.semana === sem)
+            .sort((a, b) => (a.dataVencimento || "").localeCompare(b.dataVencimento || ""));
+          if (itensSem.length > 0) {
+            const subtotalSem = itensSem.reduce((acc, f) => acc + parseNumero(f.valor), 0);
+            htmlGrupos += `
+              <div class="semana-grupo-header">
+                <span>Semana ${sem.replace("S", "")} (${sem}) • ${itensSem.length} fatura(s)</span>
+                <span>${formatarEuro(subtotalSem)}</span>
+              </div>
+              ${itensSem.map(f => renderizarItemFatura(f, false)).join("")}
+            `;
+          }
+        });
+        listaEl.innerHTML = htmlGrupos;
+      } else {
+        const ordenadas = [...faturasFiltradas].sort((a, b) => (a.dataVencimento || "").localeCompare(b.dataVencimento || ""));
+        listaEl.innerHTML = ordenadas.map(f => renderizarItemFatura(f, isMesCompleto)).join("");
+      }
+    }
+
+    async function guardarFaturacaoSemana() {
+      const mes = document.getElementById("filtroMes").value;
+      const semana = document.getElementById("filtroSemana").value;
+      if (semana === "TODAS") return;
+      const totalSemana = parseNumero(document.getElementById("inputFatSemana").value);
+
+      const btn = document.getElementById("btnGuardarFat");
+      btn.disabled = true;
+      btn.textContent = "A guardar...";
+
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            tipo: "atualizar_faturacao",
+            mes,
+            semana,
+            totalSemana
+          })
+        });
+        const json = await resp.json();
+        if (json.ok) {
+          if (!estado.faturacaoSemanal[mes]) estado.faturacaoSemanal[mes] = { S1: 0, S2: 0, S3: 0, S4: 0 };
+          estado.faturacaoSemanal[mes][semana] = totalSemana;
+          localStorage.setItem("cache_plafond_2026_2027", JSON.stringify(estado));
+          renderizarTudo();
+          mostrarToast("Faturação semanal atualizada!");
+        } else {
+          mostrarToast("Erro ao atualizar faturação.");
+        }
+      } catch (e) {
+        mostrarToast("Falha de ligação ao guardar faturação.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar";
+      }
+    }
+
+    async function enviarNovaFatura(event) {
+      event.preventDefault();
+      const btn = document.getElementById("btnSalvarFatura");
+      btn.disabled = true;
+      btn.textContent = "A registar...";
+
+      const payload = {
+        tipo: "nova_fatura",
+        id: document.getElementById("novaId").value.trim() || ("FAT-" + Date.now()),
+        mes: document.getElementById("novaMes").value,
+        semana: document.getElementById("novaSemana").value,
+        setor: document.getElementById("novaSetor").value,
+        status: document.getElementById("novaStatus").value,
+        fornecedor: document.getElementById("novaFornecedor").value.trim(),
+        valor: parseNumero(document.getElementById("novaValor").value),
+        dataRececao: normalizarDataValida(document.getElementById("novaRececao").value),
+        dataVencimento: normalizarDataValida(document.getElementById("novaVencimento").value),
+        observacoes: document.getElementById("novaObs").value.trim()
+      };
+
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (json.ok) {
+          estado.faturas.push(payload);
+          localStorage.setItem("cache_plafond_2026_2027", JSON.stringify(estado));
+          document.getElementById("filtroMes").value = payload.mes;
+          if (document.getElementById("filtroSemana").value !== "TODAS") {
+            document.getElementById("filtroSemana").value = payload.semana;
+          }
+          document.getElementById("formNovaFatura").reset();
+          definirDatasPadrao();
+          renderizarTudo();
+          mostrarToast("Fatura registada com sucesso!");
+        } else {
+          mostrarToast("Erro ao registar fatura.");
+        }
+      } catch (e) {
+        mostrarToast("Erro de rede ao enviar fatura.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar Fatura";
+      }
+    }
+
+    async function alternarStatusFatura(idFatura, novoStatus) {
+      const idx = estado.faturas.findIndex(f => f.id === idFatura);
+      if (idx === -1) return;
+
+      const statusAnterior = estado.faturas[idx].status;
+      estado.faturas[idx].status = novoStatus;
+      renderizarTudo();
+
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            tipo: "atualizar_status",
+            id: idFatura,
+            status: novoStatus
+          })
+        });
+        const json = await resp.json();
+        if (json.ok) {
+          localStorage.setItem("cache_plafond_2026_2027", JSON.stringify(estado));
+          mostrarToast(`Status alterado para ${novoStatus}`);
+        } else {
+          estado.faturas[idx].status = statusAnterior;
+          renderizarTudo();
+          mostrarToast("Não foi possível atualizar status na planilha.");
+        }
+      } catch (e) {
+        estado.faturas[idx].status = statusAnterior;
+        renderizarTudo();
+        mostrarToast("Sem ligação para atualizar status.");
+      }
+    }
+
+    function definirDatasPadrao() {
+      const hoje = new Date();
+      const ano = hoje.getFullYear() < 2026 ? 2027 : hoje.getFullYear();
+      const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoje.getDate()).padStart(2, "0");
+      const dataIso = `${ano}-${mes}-${dia}`;
+
+      document.getElementById("novaRececao").value = dataIso;
+      document.getElementById("novaVencimento").value = dataIso;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      definirDatasPadrao();
+      carregarDados();
+    });
+  </script>
+</body>
+</html>
